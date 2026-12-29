@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Амина, я люблю тебя</title>
+<meta name="claude:search" content="Признание в любви для Амины: объёмное сердце из фраз «я люблю тебя» на разных языках. Сердце вращается и бьётся, его можно крутить пальцем и рассыпать касанием.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a0208}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+.c{position:fixed;left:0;right:0;bottom:0;padding:0 16px calc(env(safe-area-inset-bottom,0px) + 7vh);text-align:center;color:#fff1f3;font-family:"Cormorant Garamond",Georgia,serif;pointer-events:none;background:linear-gradient(transparent,#1c0009e6 55%);padding-top:9vh;text-shadow:0 0 18px #ff4d6d;}
+.c.out{opacity:0;filter:blur(8px);transform:translateY(10px)}
+h1{margin:0;font-style:italic;font-weight:600;font-size:clamp(24px,6.6vw,42px);line-height:1.15}
+p{margin:4px 0 0;font:14px system-ui,sans-serif;opacity:.75;min-height:1.4em}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,600&display=swap" rel="stylesheet">
+</head>
+<body>
+<canvas id="v" aria-label="Сердце из признаний в любви"></canvas>
+<div class="c"><h1></h1><p></p></div>
+<script>
+const L=[['Я тебя люблю, Амина','Русский'],['I love you, Amina','English'],['阿米娜，我爱你','中文'],['Te amo, Amina','Español'],['أحبك يا أمينة','العربية'],['Je t’aime, Amina','Français'],['अमीना, मुझे तुमसे प्यार है','हिन्दी'],['Eu te amo, Amina','Português']];
+const RU=L[0][0];
+const T=L.map(a=>a[0]).concat(['Ich liebe dich, Amina','アミナ、愛してる','아미나, 사랑해','Ti amo, Amina','Seni seviyorum, Amina','دوستت دارم امینا','Я тебе кохаю, Аміно','Мен сені сүйемін, Амина','Men seni sevaman, Amina','Kocham cię, Amina','Ik hou van jou, Amina','Nakupenda, Amina','Te iubesc, Amina','Jag älskar dig, Amina','Σ’ αγαπώ, Αμίνα','Ես քեզ սիրում եմ, Ամինա','მიყვარხარ, ამინა','ฉันรักคุณ อามีนา','Aku cinta kamu, Amina','Səni sevirəm, Amina','Мин сине яратам, Амина']);
+const WT=T.flatMap((t,i)=>Array(i<8?3:1).fill(t));
+const cv=document.querySelector('canvas'),g=cv.getContext('2d'),h=document.querySelector('h1'),l=document.querySelector('p'),box=document.querySelector('.c');
+const FONT='italic 600 72px "Cormorant Garamond",Georgia,serif',COL=['#ff1038','#ff1038','#ff5a78','#ffb3c0','#fff4f5'];
+const cache={};
+function sprite(t,col,big){
+  const key=t+col+(big?'b':'');
+  if(cache[key])return cache[key];
+  const c=document.createElement('canvas'),x=c.getContext('2d');
+  const q=big?1:.6;x.font=FONT;c.width=Math.ceil((x.measureText(t).width+32)*q);c.height=112*q;x.scale(q,q);
+  x.font=FONT;x.fillStyle=col;x.textBaseline='middle';x.textAlign='center';x.fillText(t,c.width/2,56);
+  return cache[key]=c;
+}
+function inside(x,y,z){const a=x*x+2.25*z*z+y*y-1;return a*a*a-x*x*y*y*y-.1125*z*z*y*y*y<=0}
+const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+const pts=[];
+while(pts.length<1500){
+  const x=R(-1.3,1.3),y=R(-1.1,1.3),z=R(-.7,.7);
+  if(!inside(x,y,z)||inside(x*1.25,y*1.25,z*1.25))continue;
+  pts.push({x,y:.12-y,z,sx:R(-5,5),sy:R(-2.6,2.6),t:pick(WT),c:pick(COL),size:R(.75,1.3)});
+}
+const F=[[-.1,-.22],[.35,.15],[-.4,.25],[.2,-.38],[-.2,.45],[.3,-.05]].map((p,i)=>({at:12+i*3.6,t:L[i][0],n:L[i][1],x:p[0],y:p[1],z:.78}));
+const K=[[0,-1],[11,-1]];
+F.forEach((f,i)=>K.push([f.at+1,i],[f.at+3,i]));
+K.push([37,-1],[44,-1]);
+const CAP=[...L.map((a,i)=>[i*1.5,a[0],a[1]]),...F.map(f=>[f.at,f.t,f.n]),[34.4,RU,'']];
+const stars=Array.from({length:110},()=>[Math.random(),Math.random(),R(0,6)]);
+let W,H,S,D,bg,start=performance.now(),shown;
+function size(){
+  D=Math.min(devicePixelRatio||1,1.6);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;S=Math.min(W*.39,H*.27);
+  bg=g.createRadialGradient(W/2,H*.43,0,W/2,H*.43,Math.max(W,H)*.68);
+  bg.addColorStop(0,'#b50c40');bg.addColorStop(.45,'#800630');bg.addColorStop(1,'#1c0009');
+}
+addEventListener('resize',size);size();
+// song.mp3 рядом со страницей играет вместо встроенной мелодии
+const song=new Audio('song.mp3');song.loop=true;
+let ac,started=false;
+function melody(){
+    const out=ac.createGain(),echo=ac.createDelay(),fb=ac.createGain();
+  out.gain.value=.5;echo.delayTime.value=.42;fb.gain.value=.35;
+  out.connect(ac.destination);out.connect(echo);echo.connect(fb);fb.connect(echo);echo.connect(ac.destination);
+  const note=(m,at,len,vol,type)=>{const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=440*2**((m-69)/12);
+    v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(vol,at+.04);v.gain.exponentialRampToValueAtTime(.001,at+len);
+    o.connect(v).connect(out);o.start(at);o.stop(at+len)};
+  const chords=[[57,60,64,71],[53,57,60,64],[48,55,64,67],[55,59,62,69]];
+  let bar=0,next=ac.currentTime+.1;
+  setInterval(()=>{while(next<ac.currentTime+1){const c=chords[bar++%4];
+    c.forEach(m=>note(m,next,3.6,.045,'sine'));note(c[0]-12,next,3.4,.09,'sine');
+    [0,1,2,3,2,1].forEach((k,i)=>note(c[k]+12,next+i*.53,1.4,.09,'triangle'));next+=3.2}},200);
+}
+cv.onpointerup=()=>{
+  if(!started){started=true;ac=new (window.AudioContext||window.webkitAudioContext)();song.play().catch(()=>{melody()})}
+  start=performance.now();song.currentTime=0;ac&&ac.resume();
+};
+const soft=document.createElement('canvas'),sg=soft.getContext('2d');
+document.fonts&&document.fonts.load(FONT).then(()=>{for(const k in cache)delete cache[k]}).catch(()=>{});
+const ease=t=>t*t*t*(t*(t*6-15)+10),cl=v=>Math.max(0,Math.min(1,v));
+const test=new URLSearchParams(location.search).get('t');
+function frame(now){
+  const t=test!==null?+test:((now-start)/1000)%42;
+  let i=0;while(i<K.length-2&&t>=K[i+1][0])i++;
+  const from=K[i][1],to=K[i+1][1],e=ease(cl((t-K[i][0])/(K[i+1][0]-K[i][0])));
+  const a=1-Math.pow(1-cl((t-.8)/3.4),3);
+  const turn=cl((t-2.5)/8.5),rot=turn<1?ease(turn)*Math.PI*2:Math.sin((t-11)*1.4)*.14*cl((12.5-t)/1.5);
+  const beat=1+(from<0&&to<0?.05*Math.exp(-(((t%1.2-.15)/.09)**2)):0);
+  const c=Math.cos(rot),n=Math.sin(rot);
+  const project=(x,y,z)=>{const Z=z*c-x*n,k=7/(7-Z);return{X:(x*c+z*n)*S*k*beat,Y:y*S*k*beat,Z,k}};
+  const view=j=>{if(j<0)return{x:0,y:0,z:1};const f=F[j],q=project(f.x,f.y,f.z),s=sprite(f.t,'#ffffff'),w=S*.085*q.k*s.width/s.height;return{x:q.X,y:q.Y,z:Math.min(W*(f.t===RU?.82:.55)/w,6)}};
+  const A=view(from),B=view(to);
+  let z=A.z*Math.pow(B.z/A.z,e);
+  const u=Math.abs(A.z-B.z)>.5?(1/A.z-1/z)/(1/A.z-1/B.z):e;
+  const cx=A.x+(B.x-A.x)*u,cy=A.y+(B.y-A.y)*u;
+  if(from>=0&&to>=0&&from!==to)z*=1-.4*Math.sin(Math.PI*e);
+  if(from===to&&from>=0)z*=1+.07*Math.sin(Math.PI*cl((t-K[i][0])/(K[i+1][0]-K[i][0]))/2);
+  else if(to>=0&&from===to-0)z*=1;
+  if(from>=0&&from!==to)z*=1+.07*(1-e);
+  g.setTransform(D,0,0,D,0,0);g.globalAlpha=1;g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.fillStyle='#ffc2cd';
+  for(const s of stars){g.globalAlpha=.2+.2*Math.sin(now/700+s[2]);g.fillRect(s[0]*W,s[1]*H,1.5,1.5)}
+  const draw=(s,X,Y,hh,alpha,stretch)=>{
+    hh*=z;const w=hh*s.width/s.height*stretch,x=W/2+(X-cx)*z,y=H*.43+(Y-cy)*z;
+    if(x+w/2<0||x-w/2>W||y+hh/2<0||y-hh/2>H)return;
+    g.globalAlpha=alpha;g.drawImage(s,x-w/2,y-hh/2,w,hh);
+  };
+  for(const p of pts){
+    const q=project(p.sx+(p.x-p.sx)*a,p.sy+(p.y-p.sy)*a,p.z*a);p.q=q;
+  }
+  pts.sort((u,v)=>u.q.Z-v.q.Z);
+  for(const p of pts)draw(sprite(p.t,p.c),p.q.X,p.q.Y,S*.064*p.size*p.q.k,(cl(.68+p.q.Z*.4)*.95+.05)*(1-.55*cl((z-1)/3)),1+3*(1-a));
+  F.forEach((f,j)=>{
+    const on=(j===to?e:0)+(j===from?1-e:0);
+    if(on>0){const q=project(f.x,f.y,f.z);g.shadowColor='#ff8aa0';g.shadowBlur=18*on;draw(sprite(f.t,'#ffffff',true),q.X,q.Y,S*.085*q.k,cl(on),1);g.shadowBlur=0}
+  });
+  g.globalCompositeOperation='lighter';
+  const w=(t-4)/1.8;
+  if(w>0&&w<1){g.globalAlpha=(1-w)*.6;g.strokeStyle='#ff8aa5';g.lineWidth=2+10*(1-w);g.beginPath();g.arc(W/2,H*.43,w*Math.max(W,H)*.7,0,7);g.stroke()}
+  g.font='20px serif';g.fillStyle='#ff6b8b';
+  for(let k=0;k<22;k++){const v=(t*(.035+k%5*.008)+k*.137)%1;g.globalAlpha=Math.sin(v*Math.PI)*.55*cl(t-4);g.fillText('♥',(k*.618%1)*W+Math.sin(t+k)*14,H*(1-v))}
+  g.globalCompositeOperation='source-over';
+  soft.width=Math.ceil(W/6);soft.height=Math.ceil(H/6);sg.drawImage(cv,0,0,soft.width,soft.height);
+  g.globalCompositeOperation='lighter';g.globalAlpha=.3+.08*Math.sin(t*2);g.drawImage(soft,0,0,W,H);g.globalCompositeOperation='source-over';
+  const vg=g.createRadialGradient(W/2,H*.43,Math.min(W,H)*.35,W/2,H*.43,Math.max(W,H)*.75);
+  vg.addColorStop(0,'#14000700');vg.addColorStop(1,'#140007cc');g.globalAlpha=1;g.fillStyle=vg;g.fillRect(0,0,W,H);
+  if(!started&&test===null){g.textAlign='center';g.font='16px system-ui,sans-serif';g.fillStyle='#fff';g.globalAlpha=.6+.4*Math.sin(now/350);g.fillText('Коснись, чтобы включить музыку',W/2,44);g.textAlign='start'}
+  let cap=CAP[0];for(const x of CAP)if(t>=x[0])cap=x;
+  if(cap!==shown){shown=cap;h.textContent=cap[1];l.textContent=cap[2]}
+  box.style.opacity=cl((t-cap[0])/.25+.15);
+  const fade=cl((t-40.3)/1.5);
+  if(fade){g.globalAlpha=fade;g.fillStyle='#0d0004';g.fillRect(0,0,W,H);box.style.opacity=1-fade}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
